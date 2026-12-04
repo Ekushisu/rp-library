@@ -1,5 +1,13 @@
 [
   {
+    "slug": "candidature-titre-de-jure",
+    "titre": "Candidature au titre de jure du Jarl de Blancherive",
+    "sous_titre": "Filoki Souffle-Ardent, dit Astre-Sang, patricien de Blancherive",
+    "collection": "dossiers-cour",
+    "pages": 19,
+    "maj": "2026-12-04"
+  },
+  {
     "slug": "livre-01",
     "titre": "Manuel du Garde de Blancherive",
     "sous_titre": "Livre I — Servir Blancherive",
@@ -38,5 +46,21 @@
     "collection": "manuel-garde",
     "pages": 16,
     "maj": "2026-11-16"
+  },
+  {
+    "slug": "ordre-du-cheval-d-or",
+    "titre": "L'Ordre du Cheval d'Or",
+    "sous_titre": "Requête au Jarl de Blancherive",
+    "collection": "dossiers-cour",
+    "pages": 22,
+    "maj": "2026-12-04"
+  },
+  {
+    "slug": "planches-blancherive-cheval-d-or",
+    "titre": "Blancherive — La Châtellerie du Cheval d'Or",
+    "sous_titre": "",
+    "collection": "dossiers-cour",
+    "pages": 8,
+    "maj": "2026-12-04"
   }
 ]
