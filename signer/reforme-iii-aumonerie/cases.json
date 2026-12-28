@@ -1,0 +1,118 @@
+{
+ "titre": "Réforme III de la Garde du 28 Soirétoile 4E 226",
+ "slug": "reforme-iii-aumonerie",
+ "pages": 3,
+ "page_pt": [
+  454.08,
+  679.92
+ ],
+ "cases": [
+  {
+   "id": "pour-la-chatellerie",
+   "libelle": "Pour la Châtellerie",
+   "qualite": "Le Jarl Buflsvar Grisetoison, ou son Chambellan",
+   "page": 2,
+   "place": [
+    59.58,
+    259.45,
+    151.84,
+    51.08
+   ],
+   "champs": []
+  },
+  {
+   "id": "pour-la-garde",
+   "libelle": "Pour la Garde",
+   "qualite": "Le Maréchal de la Garde, ou le Commander",
+   "page": 2,
+   "place": [
+    242.62,
+    259.45,
+    151.86,
+    51.08
+   ],
+   "champs": []
+  },
+  {
+   "id": "pour-le-culte-imperial",
+   "libelle": "Pour le culte impérial",
+   "qualite": "",
+   "page": 2,
+   "place": [
+    59.58,
+    368.24,
+    151.84,
+    51.08
+   ],
+   "champs": [
+    {
+     "id": "pour-le-culte-imperial-nom",
+     "libelle": "Nom",
+     "rect": [
+      83.77,
+      423.29,
+      127.65,
+      14.27
+     ]
+    },
+    {
+     "id": "pour-le-culte-imperial-charge",
+     "libelle": "Charge",
+     "rect": [
+      92.27,
+      437.56,
+      119.16,
+      14.27
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pour-le-pantheon-nordique",
+   "libelle": "Pour le panthéon nordique",
+   "qualite": "",
+   "page": 2,
+   "place": [
+    242.62,
+    368.24,
+    151.86,
+    51.08
+   ],
+   "champs": [
+    {
+     "id": "pour-le-pantheon-nordique-nom",
+     "libelle": "Nom",
+     "rect": [
+      266.83,
+      423.29,
+      127.65,
+      14.27
+     ]
+    },
+    {
+     "id": "pour-le-pantheon-nordique-charge",
+     "libelle": "Charge",
+     "rect": [
+      275.31,
+      437.56,
+      119.17,
+      14.27
+     ]
+    }
+   ]
+  }
+ ],
+ "champs": [
+  {
+   "id": "date",
+   "libelle": "Date",
+   "page": 2,
+   "rect": [
+    217.23,
+    234.98,
+    124.87,
+    0.75
+   ]
+  }
+ ]
+}

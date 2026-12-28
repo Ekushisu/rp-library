@@ -53,15 +53,18 @@ body.en-main .invite { opacity: 0; animation: none; }
   background: repeating-linear-gradient(90deg, #e3d2a8 0 1px, #b99f6c 1px 2px, #d8c697 2px 3px); box-shadow: inset 0 0 6px rgba(60, 35, 10, .55); }
 .tranche.g { right: 100%; width: var(--tg); }
 .tranche.d { left: 100%; width: var(--td); }
-.pli { position: absolute; z-index: 6; top: 0; bottom: 0; left: 46.5%; width: 7%; pointer-events: none; opacity: 0; transition: opacity .4s ease;
-  background: linear-gradient(90deg, transparent, rgba(40, 22, 8, .16) 38%, rgba(20, 10, 3, .34) 50%, rgba(40, 22, 8, .16) 62%, transparent); }
-.objet[data-etat="ouvert"] .pli { opacity: 1; }
+/* pli : l'ombre de la reliure est portée par chaque page, sur son bord intérieur, et tourne avec elle. Un calque fixe
+   au-dessus du livre restait posé sur la feuille en train de tourner. page-flip marque les pages `--left` et `--right`. */
+.page::after { content: ""; position: absolute; top: 0; bottom: 0; width: 7%; pointer-events: none; opacity: 0; transition: opacity .4s ease; }
+.page.--left::after { right: 0; background: linear-gradient(90deg, transparent, rgba(40, 22, 8, .16) 76%, rgba(20, 10, 3, .34)); }
+.page.--right::after { left: 0; background: linear-gradient(270deg, transparent, rgba(40, 22, 8, .16) 76%, rgba(20, 10, 3, .34)); }
+.objet[data-etat="ouvert"] .page::after { opacity: 1; }
 /* livre fermé vu de face : un seul plat, pas de tranche */
 .objet[data-etat="avant"] .cuir { left: calc(50% - var(--bord)); right: calc(-1 * var(--bord)); background: var(--cuir); }
 .objet[data-etat="arriere"] .cuir { right: calc(50% - var(--bord)); left: calc(-1 * var(--bord)); background: var(--cuir); }
 .objet[data-etat="avant"] .tranche, .objet[data-etat="arriere"] .tranche { opacity: 0; }
 .objet.portrait .cuir { left: calc(-1 * var(--bord)); right: calc(-1 * (var(--td) + var(--bord))); background: var(--cuir); }
-.objet.portrait .tranche.g, .objet.portrait .pli { display: none; }
+.objet.portrait .tranche.g, .objet.portrait .page::after { display: none; }
 
 /* ---------- le livre fermé, en volume, posé sur la table ---------- */
 .clos { position: absolute; z-index: 5; padding: 0; border: 0; background: none; cursor: pointer; --ep: 58px;
