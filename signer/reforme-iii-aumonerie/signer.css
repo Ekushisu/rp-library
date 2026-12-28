@@ -6,6 +6,7 @@
 [hidden] { display: none !important; }   /* sinon `.ligne { display: flex }` l'emporte sur l'attribut */
 html, body { margin: 0; background: var(--fond); color: var(--texte); font-family: Georgia, "Gentium Book Plus", serif; }
 header { max-width: 860px; margin: 0 auto; padding: 18px 16px 6px; text-align: center; }
+.retour { display: block; text-align: left; font-size: 14px; color: var(--or); text-decoration: none; margin-bottom: 6px; }
 h1 { font-size: 21px; font-weight: normal; color: var(--or-clair); margin: 0 0 8px; }
 .aide { font-size: 14.5px; line-height: 1.5; color: #d6c7a6; margin: 0 auto 12px; max-width: 640px; }
 .barre { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }

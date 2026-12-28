@@ -62,5 +62,14 @@
     "collection": "dossiers-cour",
     "pages": 8,
     "maj": "2026-12-04"
+  },
+  {
+    "slug": "reforme-iii-aumonerie",
+    "titre": "Réforme III de la Garde du 28 Soirétoile 4E 226",
+    "sous_titre": "",
+    "collection": "reformes-garde",
+    "pages": 3,
+    "signer": true,
+    "maj": "2026-12-28"
   }
 ]
