@@ -27,7 +27,10 @@ main { max-width: 860px; margin: 0 auto; padding: 6px 8px 60px; }
   color: #6a4512; font: italic 1.9cqw Georgia, serif; display: flex; align-items: center; justify-content: center; text-align: center;
   cursor: pointer; padding: 0; }
 .case:hover, .case.active { background: rgba(240, 200, 110, .32); border-color: #8a5a12; }
-.case.signee { border-style: solid; border-color: rgba(70, 110, 40, .7); background: rgba(160, 200, 120, .12); color: #3d5a1c; }
+/* une case déjà signée laisse voir sa signature : son libellé s'efface, il reste une marque dans son coin */
+.case.signee { border-style: solid; border-color: rgba(70, 110, 40, .7); background: rgba(160, 200, 120, .10); color: transparent; }
+.case.signee::after { content: "signée"; position: absolute; left: 2px; top: 2px; padding: 0 .6cqw; border-radius: 2px;
+  font: italic 1.5cqw Georgia, serif; color: #3d5a1c; background: rgba(240, 232, 205, .8); }
 .case.posee { background: transparent; border-color: rgba(150, 105, 30, .45); color: transparent; }
 .pose { position: absolute; cursor: move; touch-action: none; user-select: none; -webkit-user-drag: none; }
 .pose.active { outline: 1.5px dashed rgba(138, 90, 18, .9); outline-offset: 2px; }

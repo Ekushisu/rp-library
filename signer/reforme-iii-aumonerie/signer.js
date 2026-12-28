@@ -1,8 +1,13 @@
 /* Page de signature en ligne (moteur/outils/publication/signer.py) : affiche le parchemin (pdf.js), pose dans chaque
    case l'image qu'on y apporte, détourée de son fond si l'on veut, écrit les champs, et fabrique le PDF signé dans le
    navigateur (pdf-lib, fontkit). Rien n'est envoyé : le signataire télécharge le PDF et le rend lui-même.
-   Positions en points PDF depuis le coin haut gauche de la page (cases.json). Les cases déjà signées sont notées dans
-   les mots clés du PDF (« signe:<case> »), que la page relit quand on rouvre un parchemin signé. */
+   Positions en points PDF depuis le coin haut gauche de la page (cases.json).
+   Le PDF dit lui-même ce qu'il porte, en JSON dans son champ « sujet » : la place de ses cases (posée par signer.py),
+   et pour chaque signature la case, le rectangle de l'image et les champs écrits (`signatures`), plus les champs
+   communs (`communs`). signer.py --verser y relit les signatures nouvelles, même si la composition a changé depuis.
+   La page place donc ses cases d'après le PDF ouvert, et non d'après cases.json, dès qu'il le dit : un parchemin signé
+   sur une composition plus ancienne se rouvre et se signe à la bonne place. Il dit aussi de quel acte il est (`acte`).
+   Les mots clés « signe:<case> » restent, pour les PDF des premières versions de la page. */
 (async function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -13,11 +18,17 @@
   var octets = new Uint8Array(await (await fetch('document.pdf')).arrayBuffer());
   var police = await (await fetch('police.ttf')).arrayBuffer();
   var nomFichier = conf.slug + '-signe.pdf';
-  var LP = conf.page_pt[0], HP = conf.page_pt[1];
+  var LP = conf.page_pt[0], HP = conf.page_pt[1];   // taille de la page du PDF ouvert, en points (voir afficher)
+  var cases = conf.cases, champsCommuns = conf.champs;   // les cases et les champs, à la place que dit le PDF ouvert
   var CORPS = 9.5;                       // corps des champs, en points
   var poses = {};                        // id de case → { source, fond, tolerance, taille, x, y, w, h, png, url, champs }
   var communs = {};                      // champs communs (date) → texte
+  var existants = {};                    // champs communs déjà écrits dans le PDF ouvert
   var signees = new Set();
+  function lireMeta(pdf) {
+    try { var s = (pdf.getSubject() || '').trim(), m = s.charAt(0) === '{' ? JSON.parse(s) : {}; return m && typeof m === 'object' ? m : {}; }
+    catch (e) { return {}; }
+  }
   var courante = null;
   var feuilles = [];
 
@@ -28,7 +39,29 @@
   async function afficher() {
     etat.textContent = 'Chargement du parchemin…';
     var pdf = await PDFLib.PDFDocument.load(octets, { updateMetadata: false });
-    signees = new Set(((pdf.getKeywords() || '').match(/signe:[a-z0-9-]+/g) || []).map(function (s) { return s.slice(6); }));
+    var meta = lireMeta(pdf);
+    signees = new Set(((pdf.getKeywords() || '').match(/signe:[a-z0-9-]+/g) || []).map(function (s) { return s.slice(6); })
+      .concat((meta.signatures || []).map(function (s) { return s.c; })));
+    existants = meta.communs || {};
+    var taille = pdf.getPage(0).getSize(); LP = taille.width; HP = taille.height;
+    // le PDF ouvert dit où sont ses cases : il peut être d'une composition plus ancienne que la page
+    var geo = meta.cases ? meta : null, gc = (geo && geo.champs) || {};
+    cases = conf.cases.map(function (c) {
+      if (!geo) return c;
+      var g = geo.cases[c.id];
+      return g ? Object.assign({}, c, { page: g.p, place: g.r, champs: c.champs.map(function (ch) {
+        return gc[ch.id] ? Object.assign({}, ch, { rect: gc[ch.id].r }) : null; }).filter(Boolean) }) : null;
+    }).filter(Boolean);
+    champsCommuns = conf.champs.map(function (ch) {
+      if (!geo) return ch;
+      return gc[ch.id] ? Object.assign({}, ch, { page: gc[ch.id].p, rect: gc[ch.id].r }) : null;
+    }).filter(Boolean);
+    $('bloc-date').hidden = !champsCommuns.length;
+    if (champsCommuns.length) {                         // la date déjà portée par le parchemin
+      $('libelle-date').textContent = champsCommuns[0].libelle;
+      $('date').value = existants[champsCommuns[0].id] || '';
+      champsCommuns.forEach(function (ch) { communs[ch.id] = $('date').value; });
+    }
     var doc = await pdfjsLib.getDocument({ data: octets.slice() }).promise;
     pagesEl.innerHTML = ''; feuilles = [];
     var largeur = Math.min(pagesEl.clientWidth - 16, 820), dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -41,15 +74,16 @@
       await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
     }
     dessiner();
-    var faites = conf.cases.filter(function (c) { return signees.has(c.id); }).map(function (c) { return c.libelle; });
+    var faites = cases.filter(function (c) { return signees.has(c.id); }).map(function (c) { return c.libelle; });
     etat.textContent = faites.length ? 'Déjà signé : ' + faites.join(', ') + '.' : 'Touchez votre case pour signer.';
   }
 
   // ---------- cases, images posées et textes ----------
   function dessiner() {
     feuilles.forEach(function (f) { f.querySelectorAll('.case, .pose, .texte').forEach(function (e) { e.remove(); }); });
-    conf.cases.forEach(function (c) {
+    cases.forEach(function (c) {
       var f = feuilles[c.page], p = poses[c.id];
+      if (!f) return;
       var b = document.createElement('button');
       b.className = 'case' + (signees.has(c.id) && !p ? ' signee' : '') + (p && p.png ? ' posee' : '') + (courante === c ? ' active' : '');
       b.textContent = signees.has(c.id) && !p ? 'Signée · ' + c.libelle : 'Signer ici · ' + c.libelle;
@@ -63,9 +97,10 @@
       }
       c.champs.forEach(function (ch) { texte(f, p && p.champs[ch.id], ch.rect); });
     });
-    conf.champs.forEach(function (ch) { texte(feuilles[ch.page], communs[ch.id], ch.rect); });
+    // un champ commun n'est redessiné que s'il change : celui du PDF ouvert y est déjà écrit
+    champsCommuns.forEach(function (ch) { if (feuilles[ch.page] && communs[ch.id] !== existants[ch.id]) texte(feuilles[ch.page], communs[ch.id], ch.rect); });
     telecharger.disabled = !Object.keys(poses).some(function (k) { return poses[k].png; }) &&
-      !Object.keys(communs).some(function (k) { return communs[k]; }) &&
+      !Object.keys(communs).some(function (k) { return communs[k] && communs[k] !== existants[k]; }) &&
       !Object.keys(poses).some(function (k) { return Object.values(poses[k].champs).some(Boolean); });
   }
 
@@ -206,10 +241,7 @@
   }
 
   // ---------- champs communs (date) ----------
-  if (conf.champs.length) {
-    $('bloc-date').hidden = false; $('libelle-date').textContent = conf.champs[0].libelle;
-    $('date').oninput = function () { conf.champs.forEach(function (ch) { communs[ch.id] = $('date').value.trim(); }); dessiner(); };
-  }
+  $('date').oninput = function () { champsCommuns.forEach(function (ch) { communs[ch.id] = $('date').value.trim(); }); dessiner(); };
 
   // ---------- rouvrir un parchemin déjà signé ----------
   $('ouvrir').onchange = async function () {
@@ -217,8 +249,10 @@
     if (!f) return;
     var o = new Uint8Array(await f.arrayBuffer());
     try {
-      var pdf = await PDFLib.PDFDocument.load(o, { updateMetadata: false }), pg = pdf.getPage(0).getSize();
-      if (pdf.getPageCount() !== conf.pages || Math.abs(pg.width - LP) > 1 || Math.abs(pg.height - HP) > 1) throw new Error();
+      var pdf = await PDFLib.PDFDocument.load(o, { updateMetadata: false }), pg = pdf.getPage(0).getSize(), m = lireMeta(pdf);
+      var meme = pdf.getPageCount() === conf.pages && Math.abs(pg.width - conf.page_pt[0]) <= 1 && Math.abs(pg.height - conf.page_pt[1]) <= 1;
+      // un PDF qui se dit de cet acte est admis même d'une composition plus ancienne ; un PDF muet doit être de celle en ligne
+      if (m.acte ? m.acte !== conf.slug : !meme) throw new Error();
     } catch (e) { alert("Ce PDF n'est pas ce parchemin."); return; }
     octets = o; poses = {}; communs = {}; $('date').value = ''; courante = null; panneau.hidden = true;
     await afficher();
@@ -239,19 +273,25 @@
         while (s > 6 && fonte.widthOfTextAtSize(t, s) > r[2] + 4) s -= 0.5;
         page.drawText(t, { x: r[0] + 1, y: HP - (r[1] + r[3]) + 1.5, size: s, font: fonte, color: encre });
       };
-      var nouvelles = [];
-      for (var i = 0; i < conf.cases.length; i++) {
-        var c = conf.cases[i], p = poses[c.id];
+      var meta = lireMeta(pdf), nouvelles = [], arrondi = function (v) { return Math.round(v * 100) / 100; };
+      meta.signatures = meta.signatures || [];
+      for (var i = 0; i < cases.length; i++) {
+        var c = cases[i], p = poses[c.id];
         if (!p) continue;
-        var page = pdf.getPage(c.page);
+        var page = pdf.getPage(c.page), rect = null, textes = {};
         if (p.png) {
           var im = await pdf.embedPng(p.png);
           page.drawImage(im, { x: p.x, y: HP - p.y - p.h, width: p.w, height: p.h });
-          nouvelles.push(c.id);
+          rect = [p.x, p.y, p.w, p.h].map(arrondi);
         }
-        c.champs.forEach(function (ch) { var t = (p.champs[ch.id] || '').trim(); if (t) ecrire(page, t, ch.rect); });
+        c.champs.forEach(function (ch) { var t = (p.champs[ch.id] || '').trim(); if (t) { ecrire(page, t, ch.rect); textes[ch.id] = t; } });
+        if (rect || Object.keys(textes).length) { meta.signatures.push({ c: c.id, r: rect, t: textes }); nouvelles.push(c.id); }
       }
-      conf.champs.forEach(function (ch) { var t = communs[ch.id]; if (t) ecrire(pdf.getPage(ch.page), t, ch.rect); });
+      champsCommuns.forEach(function (ch) {
+        var t = communs[ch.id];
+        if (t && t !== existants[ch.id]) { ecrire(pdf.getPage(ch.page), t, ch.rect); meta.communs = meta.communs || {}; meta.communs[ch.id] = t; }
+      });
+      pdf.setSubject(JSON.stringify(meta));
       var mots = (pdf.getKeywords() || '').split(/\s+/).filter(Boolean);
       nouvelles.forEach(function (id) { if (mots.indexOf('signe:' + id) < 0) mots.push('signe:' + id); });
       pdf.setKeywords(mots);
