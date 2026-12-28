@@ -64,13 +64,16 @@
     "maj": "2026-12-04"
   },
   {
-    "slug": "reforme-iii-aumonerie",
+    "slug": "reforme-iii-acolytes",
     "titre": "Réforme III de la Garde du 28 Soirétoile 4E 226",
     "sous_titre": "",
     "collection": "reformes-garde",
     "pages": 1,
     "signer": true,
     "forme": "parchemin",
+    "anciens": [
+      "reforme-iii-aumonerie"
+    ],
     "maj": "2026-12-28"
   }
 ]

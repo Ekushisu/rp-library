@@ -251,8 +251,9 @@
     try {
       var pdf = await PDFLib.PDFDocument.load(o, { updateMetadata: false }), pg = pdf.getPage(0).getSize(), m = lireMeta(pdf);
       var meme = pdf.getPageCount() === conf.pages && Math.abs(pg.width - conf.page_pt[0]) <= 1 && Math.abs(pg.height - conf.page_pt[1]) <= 1;
-      // un PDF qui se dit de cet acte est admis même d'une composition plus ancienne ; un PDF muet doit être de celle en ligne
-      if (m.acte ? m.acte !== conf.slug : !meme) throw new Error();
+      // un PDF qui se dit de cet acte (ou de son ancien nom, s'il a été renommé) est admis même d'une composition plus
+      // ancienne ; un PDF muet doit être de celle en ligne
+      if (m.acte ? m.acte !== conf.slug && (conf.anciens || []).indexOf(m.acte) < 0 : !meme) throw new Error();
     } catch (e) { alert("Ce PDF n'est pas ce parchemin."); return; }
     octets = o; poses = {}; communs = {}; $('date').value = ''; courante = null; panneau.hidden = true;
     await afficher();
