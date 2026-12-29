@@ -5,6 +5,8 @@
    Le PDF dit lui-même ce qu'il porte, en JSON dans son champ « sujet » : la place de ses cases (posée par signer.py),
    et pour chaque signature la case, le rectangle de l'image et les champs écrits (`signatures`), plus les champs
    communs (`communs`). signer.py --verser y relit les signatures nouvelles, même si la composition a changé depuis.
+   Une case déjà signée se signe encore : posée à côté de la signature en place, la nouvelle s'y ajoute ; posée dessus,
+   elle la remplace (c'est signer.py qui en juge, au versement).
    La page place donc ses cases d'après le PDF ouvert, et non d'après cases.json, dès qu'il le dit : un parchemin signé
    sur une composition plus ancienne se rouvre et se signe à la bonne place. Il dit aussi de quel acte il est (`acte`).
    Les mots clés « signe:<case> » restent, pour les PDF des premières versions de la page. */
@@ -138,6 +140,7 @@
     var p = poses[c.id] || (poses[c.id] = { champs: {}, taille: 100, tolerance: 45, fond: false });
     $('p-titre').textContent = c.libelle;
     $('p-qualite').textContent = c.qualite || '';
+    $('p-deja').hidden = !signees.has(c.id);           // plusieurs peuvent signer dans une même case : voir `couvre`, signer.py
     $('p-fond').checked = p.fond; $('p-tolerance').value = p.tolerance; $('p-taille').value = p.taille;
     $('l-tolerance').hidden = !p.fond;
     apercu();
