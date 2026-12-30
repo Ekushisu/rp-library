@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signer — Lettre de recommandation à la Garde de Markarth</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="signer.css">
+</head>
+<body>
+<header>
+  <a class="retour" href="../../">← Bibliothèque</a>
+  <h1>Lettre de recommandation à la Garde de Markarth</h1>
+  <p class="aide">Touchez votre case sur le parchemin et posez-y l'image de votre signature, de votre sceau, ou des deux.
+    Téléchargez ensuite le parchemin signé et rendez-le à qui vous l'a confié. Rien ne quitte votre appareil.</p>
+  <div class="barre">
+    <label class="bouton secondaire">Ouvrir un parchemin déjà signé<input type="file" id="ouvrir" accept="application/pdf" hidden></label>
+    <label class="champ-date" id="bloc-date" hidden><span id="libelle-date">Date</span> <input type="text" id="date" placeholder="ex. 3 Primétoile 4E 227" autocomplete="off"></label>
+    <button class="bouton" id="telecharger" disabled>Télécharger le parchemin signé</button>
+  </div>
+  <p class="etat" id="etat" role="status">Chargement du parchemin…</p>
+</header>
+
+<main id="pages" aria-label="Le parchemin"></main>
+
+<aside id="panneau" hidden aria-labelledby="p-titre">
+  <button class="fermer" id="p-fermer" aria-label="Fermer">×</button>
+  <h2 id="p-titre"></h2>
+  <p class="qualite" id="p-qualite"></p>
+  <p class="note" id="p-deja" hidden>Case déjà signée. Posée à côté de la signature en place, la vôtre s'y ajoute ; posée dessus, elle la remplace.</p>
+  <label class="bouton secondaire large">Choisir une image<input type="file" id="p-image" accept="image/*" hidden></label>
+  <div class="apercu" id="p-apercu"><span>Aucune image</span></div>
+  <label class="ligne"><input type="checkbox" id="p-fond"> Retirer le fond</label>
+  <label class="ligne" id="l-tolerance">Tolérance du fond <input type="range" id="p-tolerance" min="0" max="140" value="45"></label>
+  <label class="ligne">Taille <input type="range" id="p-taille" min="30" max="250" value="100"></label>
+  <div id="p-champs"></div>
+  <p class="note">Glissez l'image sur le parchemin pour l'ajuster.</p>
+  <div class="barre">
+    <button class="bouton secondaire" id="p-retirer">Retirer</button>
+    <button class="bouton" id="p-ok">Poser</button>
+  </div>
+</aside>
+
+<script src="../vendor/pdf.min.js"></script>
+<script src="../vendor/pdf-lib.min.js"></script>
+<script src="../vendor/fontkit.umd.min.js"></script>
+<script src="signer.js"></script>
+</body>
+</html>

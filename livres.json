@@ -8,6 +8,17 @@
     "maj": "2026-12-04"
   },
   {
+    "slug": "lettre-de-recommandation-einard-frostkriger",
+    "titre": "Lettre de recommandation à la Garde de Markarth",
+    "sous_titre": "",
+    "collection": "lettres",
+    "pages": 1,
+    "signer": true,
+    "forme": "parchemin",
+    "anciens": [],
+    "maj": "2026-12-30"
+  },
+  {
     "slug": "livre-01",
     "titre": "Manuel du Garde de Blancherive",
     "sous_titre": "Livre I — Servir Blancherive",

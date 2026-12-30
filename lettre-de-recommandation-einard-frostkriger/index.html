@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lettre de recommandation à la Garde de Markarth</title>
+<meta property="og:title" content="Lettre de recommandation à la Garde de Markarth">
+<meta property="og:image" content="couverture.jpg">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="lecteur rouleau sur-table">
+<div class="decor" aria-hidden="true"></div>
+<div class="lueur" aria-hidden="true"></div>
+<header>
+  <a class="retour" href="../">← Scriptorium de Blancherive</a>
+  <h1>Lettre de recommandation à la Garde de Markarth</h1>
+  <a class="signer" href="../signer/lettre-de-recommandation-einard-frostkriger/">Signer ce parchemin</a>
+  <button class="reposer" id="reposer" type="button" title="Réenrouler le parchemin et le reposer sur la table">Reposer</button>
+  <span class="compteur" id="compteur"></span>
+</header>
+<main>
+  <div class="table-rouleau" id="scene">
+    <button class="roule" id="roule" type="button" aria-label="Dérouler le parchemin">
+      <span class="r-ombre"></span>
+      <span class="r-bout g"></span>
+      <span class="r-corps"></span>
+      <span class="r-bout d"></span>
+      <span class="r-ruban"></span>
+      <img class="r-sceau" src="../sceau.png" alt="">
+    </button>
+    <div class="deroule" id="deroule" aria-hidden="true">
+      <div class="r-axe haut"></div>
+      <div class="feuille" id="feuille" tabindex="0">
+        <img src="pages/001.jpg" width="654" height="1000" alt="Page 1">
+      </div>
+      <div class="r-axe bas"></div>
+    </div>
+    <p class="invite" id="invite">Cliquer sur le parchemin pour le dérouler</p>
+  </div>
+</main>
+<script src="../rouleau.js"></script>
+</body>
+</html>
