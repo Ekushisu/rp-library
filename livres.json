@@ -13,10 +13,10 @@
     "sous_titre": "",
     "collection": "lettres",
     "pages": 1,
-    "signer": true,
+    "signer": false,
     "forme": "parchemin",
     "anciens": [],
-    "maj": "2026-12-30"
+    "maj": "2027-01-01"
   },
   {
     "slug": "livre-01",
